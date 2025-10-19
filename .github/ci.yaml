@@ -1,0 +1,34 @@
+name: CI Workflow # name of the worflow, can be any name
+
+on: # workflow should execute only on push or pull request on 'main' branch
+  push: 
+    branches:
+      - main
+  pull_request: # When a PR targeting main is created, reopened, or updated (commits pushed to the PR branch)
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest # runner 
+
+    steps:
+    - name: Checkout code     #copies the code from github to runner machine, can be any name
+      uses: actions/checkout@v2
+
+    - name: Set up Python    # install python 3.9
+      uses: actions/setup-python@v2
+      with:
+        python-version: '3.9'
+
+    - name: Install dependencies  # install python dependencies command one after the other
+      run: | # The run: block executes terminal (shell) commands inside the GitHub Actions runner — just like running them manually in your own terminal
+        python -m pip install --upgrade pip
+        pip install pytest streamlit
+
+    - name: Run tests
+      run: | # If you want to execute more than one command in the same step,you must use the | (YAML multi-line literal block indicator)
+        pytest _test.py\
+
+    # - name: Show Python version # can also perform run without '|' if there is only a single command
+    #   run: python --version
